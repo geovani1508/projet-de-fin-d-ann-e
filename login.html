@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DiplomaChain · Connexion Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #080E14; --bg2: #0A1520; --bg3: #0F1923; --bg4: #162736;
+    --border: #1E3A4A; --text: #E0EAF0; --muted: #8BA0B0; --dim: #4A6070;
+    --teal: #00D4AA; --purple: #6C63FF; --red: #FF6B6B;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-body); display: flex; flex-direction: column; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg2); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* BACKGROUND DÉCORATIF */
+  .bg-orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+  .orb1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,212,170,0.07) 0%, transparent 70%); top: -150px; right: -150px; }
+  .orb2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(108,99,255,0.06) 0%, transparent 70%); bottom: -100px; left: -100px; }
+  .grid-bg { position: fixed; inset: 0; background-image: linear-gradient(rgba(0,212,170,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,170,0.025) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; z-index: 0; }
+
+  /* NAV */
+  nav { position: relative; z-index: 10; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(30,58,74,0.5); }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--teal), var(--purple)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .brand-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .back-link { color: var(--muted); font-size: 13px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color .2s; }
+  .back-link:hover { color: var(--teal); }
+
+  /* LOGIN CONTAINER */
+  .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; position: relative; z-index: 1; }
+  .login-card { width: 100%; max-width: 440px; }
+
+  /* HEADER */
+  .login-header { text-align: center; margin-bottom: 40px; }
+  .login-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.2); border-radius: 20px; padding: 6px 16px; font-size: 12px; color: var(--teal); margin-bottom: 20px; font-weight: 600; }
+  .shield-icon { width: 64px; height: 64px; background: linear-gradient(135deg, rgba(0,212,170,.15), rgba(108,99,255,.1)); border: 1px solid rgba(0,212,170,.2); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 20px; }
+  .login-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .login-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* FORM CARD */
+  .form-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 36px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .06em; display: block; margin-bottom: 8px; }
+  .input-wrap { position: relative; }
+  .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+  .form-input { width: 100%; background: var(--bg4); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px 13px 42px; color: var(--text); font-size: 14px; font-family: var(--font-body); outline: none; transition: all .2s; }
+  .form-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,212,170,.1); }
+  .form-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,107,107,.1); }
+  .toggle-pw { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px; padding: 2px; transition: color .2s; }
+  .toggle-pw:hover { color: var(--teal); }
+
+  /* OPTIONS */
+  .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .remember { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--muted); user-select: none; }
+  .remember input { display: none; }
+  .checkmark { width: 18px; height: 18px; background: var(--bg4); border: 1px solid var(--border); border-radius: 5px; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
+  .remember input:checked + .checkmark { background: var(--teal); border-color: var(--teal); }
+  .remember input:checked + .checkmark::after { content: '✓'; font-size: 11px; color: #0A1520; font-weight: 700; }
+  .forgot-link { font-size: 13px; color: var(--teal); text-decoration: none; }
+  .forgot-link:hover { text-decoration: underline; }
+
+  /* ERROR BANNER */
+  .error-banner { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.3); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--red); display: none; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .error-banner.visible { display: flex; animation: shake .4s ease; }
+  .error-banner.hidden { display: none; }
+
+  /* BTN */
+  .btn-login { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--teal), #00B89A); border: none; border-radius: 12px; color: #0A1520; font-size: 15px; font-weight: 700; font-family: var(--font-body); cursor: pointer; transition: all .3s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,212,170,.25); }
+  .btn-login:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,212,170,.35); }
+  .btn-login:disabled { background: var(--bg4); color: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(10,21,32,.3); border-top-color: #0A1520; border-radius: 50%; animation: spin .7s linear infinite; }
+
+  /* DIVIDER */
+  .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-text { font-size: 11px; color: var(--dim); }
+
+  /* DEMO CREDENTIALS */
+  .demo-box { background: var(--bg4); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .demo-title { font-size: 11px; font-weight: 600; color: var(--dim); letter-spacing: .06em; margin-bottom: 12px; }
+  .demo-creds { display: flex; flex-direction: column; gap: 8px; }
+  .demo-item { display: flex; justify-content: space-between; align-items: center; }
+  .demo-label { font-size: 12px; color: var(--muted); }
+  .demo-value { font-family: var(--font-mono); font-size: 12px; color: var(--teal); background: rgba(0,212,170,.08); padding: 3px 10px; border-radius: 6px; cursor: pointer; transition: background .2s; border: 1px solid rgba(0,212,170,.15); }
+  .demo-value:hover { background: rgba(0,212,170,.18); }
+  .demo-fill-btn { width: 100%; margin-top: 12px; padding: 8px; background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.2); border-radius: 8px; color: var(--teal); font-size: 12px; font-weight: 600; font-family: var(--font-body); cursor: pointer; transition: all .2s; }
+  .demo-fill-btn:hover { background: rgba(0,212,170,.15); }
+
+  /* FOOTER */
+  footer { position: relative; z-index: 1; padding: 20px 40px; border-top: 1px solid rgba(30,58,74,.4); display: flex; justify-content: space-between; align-items: center; color: var(--dim); font-size: 12px; flex-wrap: wrap; gap: 8px; }
+  .footer-secure { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+
+  /* ANIMATIONS */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+  .login-card { animation: fadeIn .5s ease; }
+
+  /* TOAST */
+  .toast { position: fixed; top: 24px; right: 24px; background: var(--bg3); border: 1px solid rgba(0,212,170,.3); border-radius: 12px; padding: 14px 20px; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 10px; z-index: 999; transform: translateY(-80px); opacity: 0; transition: all .35s ease; box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="verification.html" class="nav-brand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">DiplomaChain</span>
+  </a>
+  <a href="verification.html" class="back-link">← Retour à la vérification</a>
+</nav>
+
+<!-- LOGIN -->
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-badge">🔐 ACCÈS SÉCURISÉ</div>
+      <div class="shield-icon">🛡️</div>
+      <h1 class="login-title">Espace Administrateur</h1>
+      <p class="login-sub">Connectez-vous pour accéder au tableau de bord<br>de gestion des diplômes de l'IUT de Douala.</p>
+    </div>
+
+    <div class="form-card">
+      <!-- Error banner -->
+      <div class="error-banner hidden" id="error-banner">
+        <span>⚠️</span>
+        <span id="error-text">Identifiants incorrects. Veuillez réessayer.</span>
+      </div>
+
+      <!-- Champ identifiant -->
+      <div class="form-group">
+        <label class="form-label">IDENTIFIANT</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input class="form-input" id="username" type="text" placeholder="nom.utilisateur" autocomplete="username" />
+        </div>
+      </div>
+
+      <!-- Champ mot de passe -->
+      <div class="form-group">
+        <label class="form-label">MOT DE PASSE</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input class="form-input" id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+          <button class="toggle-pw" type="button" onclick="togglePw()" id="toggle-pw-btn" title="Afficher/Masquer">👁</button>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="form-options">
+        <label class="remember">
+          <input type="checkbox" id="remember-me" />
+          <span class="checkmark"></span>
+          Se souvenir de moi
+        </label>
+        <a href="#" class="forgot-link" onclick="showForgot(event)">Mot de passe oublié ?</a>
+      </div>
+
+      <!-- Bouton connexion -->
+      <button class="btn-login" id="login-btn" onclick="connexion()">
+        <span id="btn-text">Se connecter</span>
+      </button>
+
+      <!-- Démo -->
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">ACCÈS DÉMO</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-title">IDENTIFIANTS DE DÉMONSTRATION</div>
+        <div class="demo-creds">
+          <div class="demo-item">
+            <span class="demo-label">Identifiant</span>
+            <span class="demo-value" onclick="copyDemo('admin')" title="Cliquer pour copier">admin</span>
+          </div>
+          <div class="demo-item">
+            <span class="demo-label">Mot de passe</span>
+            <span class="demo-value" onclick="copyDemo('iut2026')" title="Cliquer pour copier">iut2026</span>
+          </div>
+        </div>
+        <button class="demo-fill-btn" onclick="remplirDemo()">⚡ Remplir automatiquement</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Footer -->
+<footer>
+  <span>© 2026 DiplomaChain · IUT de Douala</span>
+  <span class="footer-secure">🔒 Connexion sécurisée HTTPS · Session chiffrée</span>
+</footer>
+
+<script>
+  // ── Identifiants valides (à remplacer par une vraie auth côté serveur en prod) ──
+  const USERS = [
+    { username: "admin",   password: "iut2026",    role: "Super Admin",    nom: "Admin Général" },
+    { username: "scolar",  password: "scolar2026",  role: "Scolarité",      nom: "Service Scolarité" },
+    { username: "directeur", password: "dir2026",   role: "Directeur",      nom: "Direction IUT" },
+  ];
+
+  let tentatives = 0;
+  const MAX_TENTATIVES = 5;
+
+  // Vérifier si déjà connecté
+  window.addEventListener('load', () => {
+    const session = getSession();
+    if (session && session.loggedIn) {
+      window.location.href = 'dashboard.html';
+    }
+    // Pré-remplir identifiant si "Se souvenir de moi" était coché
+    const saved = localStorage.getItem('dc_remember');
+    if (saved) {
+      document.getElementById('username').value = saved;
+      document.getElementById('remember-me').checked = true;
+    }
+  });
+
+  // Touches clavier
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') connexion();
+  });
+
+  function getSession() {
+    try { return JSON.parse(sessionStorage.getItem('dc_session') || 'null'); } catch { return null; }
+  }
+
+  function connexion() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('login-btn');
+    const btnText = document.getElementById('btn-text');
+    const errorBanner = document.getElementById('error-banner');
+
+    // Reset
+    errorBanner.className = 'error-banner hidden';
+    document.getElementById('username').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+
+    if (!username || !password) {
+      showError('Veuillez remplir tous les champs.');
+      if (!username) document.getElementById('username').classList.add('error');
+      if (!password) document.getElementById('password').classList.add('error');
+      return;
+    }
+
+    if (tentatives >= MAX_TENTATIVES) {
+      showError('Trop de tentatives échouées. Veuillez patienter 5 minutes.');
+      btn.disabled = true;
+      setTimeout(() => { btn.disabled = false; tentatives = 0; }, 5 * 60 * 1000);
+      return;
+    }
+
+    // Animation chargement
+    btn.disabled = true;
+    btnText.innerHTML = '<div class="spinner"></div> Vérification...';
+
+    setTimeout(() => {
+      const user = USERS.find(u => u.username === username && u.password === password);
+
+      if (user) {
+        tentatives = 0;
+        // Sauvegarder session
+        sessionStorage.setItem('dc_session', JSON.stringify({ loggedIn: true, username: user.username, nom: user.nom, role: user.role, ts: Date.now() }));
+        // Se souvenir de moi
+        if (document.getElementById('remember-me').checked) {
+          localStorage.setItem('dc_remember', username);
+        } else {
+          localStorage.removeItem('dc_remember');
+        }
+        btnText.innerHTML = '✓ Connexion réussie !';
+        btn.style.background = 'linear-gradient(135deg, #00D4AA, #00B89A)';
+        showToast('✅ Bienvenue, ' + user.nom + ' !');
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+      } else {
+        tentatives++;
+        btn.disabled = false;
+        btnText.innerHTML = 'Se connecter';
+        document.getElementById('username').classList.add('error');
+        document.getElementById('password').classList.add('error');
+        const restantes = MAX_TENTATIVES - tentatives;
+        if (restantes <= 2) {
+          showError(`Identifiants incorrects. ${restantes} tentative(s) restante(s) avant blocage.`);
+        } else {
+          showError('Identifiant ou mot de passe incorrect. Veuillez réessayer.');
+        }
+        // Secouer le formulaire
+        document.querySelector('.form-card').style.animation = 'none';
+        setTimeout(() => { document.querySelector('.form-card').style.animation = ''; }, 10);
+      }
+    }, 1200);
+  }
+
+  function showError(msg) {
+    const banner = document.getElementById('error-banner');
+    document.getElementById('error-text').textContent = msg;
+    banner.className = 'error-banner visible';
+  }
+
+  function togglePw() {
+    const input = document.getElementById('password');
+    const btn = document.getElementById('toggle-pw-btn');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  function remplirDemo() {
+    document.getElementById('username').value = 'admin';
+    document.getElementById('password').value = 'iut2026';
+    document.getElementById('username').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+    document.getElementById('error-banner').className = 'error-banner hidden';
+    showToast('⚡ Identifiants démo remplis !');
+  }
+
+  function copyDemo(val) {
+    navigator.clipboard?.writeText(val).then(() => showToast('📋 Copié : ' + val));
+  }
+
+  function showForgot(e) {
+    e.preventDefault();
+    showToast('📧 Contactez l\'administration IUT pour réinitialiser votre mot de passe.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+</script>
+</body>
+</html>

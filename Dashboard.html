@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DiplomaChain · Dashboard Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="dashboard.css"/>
+</head>
+
+<body>
+  <div id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-name">DiplomaChain</div>
+          <div class="brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-item active" onclick="showSection('dashboard', this)">📊 <span>Tableau de bord</span><span class="nav-dot"></span></button>
+        <button class="nav-item" onclick="showSection('diplomes', this)">🎓 <span>Diplômes</span></button>
+        <button class="nav-item" onclick="showSection('statistiques', this)">📈 <span>Statistiques</span></button>
+        <button class="nav-item" onclick="showSection('parametres', this)">⚙️ <span>Paramètres</span></button>
+      </nav>
+      <div class="sidebar-user" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;width:100%">
+          <div class="user-avatar">👤</div>
+          <div style="flex:1;min-width:0">
+            <div class="user-name" id="session-nom">Admin</div>
+            <div class="user-role" id="session-role">—</div>
+          </div>
+        </div>
+        <button
+          onclick="deconnexion()"
+          style="width:100%;padding:8px;background:rgba(255,107,107,0.08);border:1px solid rgba(255,107,107,0.25);border-radius:8px;color:#FF6B6B;cursor:pointer;font-size:12px;font-family:var(--font-body);font-weight:600;transition:all .2s;"
+          onmouseover="this.style.background='rgba(255,107,107,0.18)'"
+          onmouseout="this.style.background='rgba(255,107,107,0.08)'"
+        >
+          🚪 Se déconnecter
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- ====== SECTION : TABLEAU DE BORD ====== -->
+      <div class="section active" id="section-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tableau de Bord</h1>
+            <p class="page-sub">Gestion centralisée des diplômes · <span id="today-date"></span></p>
+          </div>
+          <div class="header-actions">
+            <div class="status-pill"><span class="status-dot"></span>Système opérationnel</div>
+            <button class="btn-primary" onclick="openModal('add')">＋ Nouveau Diplôme</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-orb" style="background:#00D4AA"></div>
+            <div class="stat-icon">🎓</div>
+            <div class="stat-value" id="stat-total" style="color:#00D4AA">0</div>
+            <div class="stat-label">Total Diplômes</div>
+            <div class="stat-trend" style="color:#00D4AA" id="stat-total-trend">dans le registre</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-orb" style="background:#6C63FF"></div>
+            <div class="stat-icon">🔍</div>
+            <div class="stat-value" id="stat-verif" style="color:#6C63FF">0</div>
+            <div class="stat-label">Total Vérifications</div>
+            <div class="stat-trend" style="color:#6C63FF" id="stat-verif-trend">depuis le lancement</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-orb" style="background:#FF6B6B"></div>
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-value" id="stat-invalide" style="color:#FF6B6B">0</div>
+            <div class="stat-label">Invalides Détectés</div>
+            <div class="stat-trend" style="color:#FF6B6B" id="stat-invalide-trend">tentatives frauduleuses</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-orb" style="background:#FFB347"></div>
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="stat-valide" style="color:#FFB347">0</div>
+            <div class="stat-label">Diplômes Validés</div>
+            <div class="stat-trend" style="color:#FFB347" id="stat-valide-trend">vérifications réussies</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="card">
+            <div class="card-title">Vérifications — Historique mensuel</div>
+            <div class="bar-chart" id="bar-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Taux de succès</div>
+            <div id="taux-chart"></div>
+          </div>
+        </div>
+
+        <!-- Mini table récentes -->
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Dernières Vérifications</div>
+            <button class="btn-outline" onclick="showSection('statistiques', document.querySelectorAll('.nav-item')[3])">Voir tout →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>MATRICULE</th><th>RÉSULTAT</th><th>DATE & HEURE</th></tr></thead>
+              <tbody id="recent-log-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== SECTION : DIPLÔMES ====== -->
+      <div class="section" id="section-diplomes">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Registre des Diplômes</h1>
+            <p class="page-sub">Ajouter, modifier ou supprimer des diplômes</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn-primary" onclick="openModal('add')">＋ Nouveau Diplôme</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Tous les Diplômes</div>
+            <div class="table-controls">
+              <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input class="search-input" id="search" placeholder="Rechercher..." oninput="filterTable()"/>
+              </div>
+              <button class="btn-outline" onclick="exportCSV()">⬇ Exporter CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MATRICULE</th><th>TITULAIRE</th><th>FILIÈRE</th><th>MENTION</th><th>ANNÉE</th><th>UNIVERSITÉ</th><th>STATUT</th><th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="table-count"></span>
+            <div class="pagination">
+              <button class="page-btn" onclick="changePage(-1)">←</button>
+              <span id="page-indicator" style="display:flex;gap:8px"></span>
+              <button class="page-btn" onclick="changePage(1)">→</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== SECTION : UNIVERSITÉS ====== -->
+      <div class="section" id="section-universites">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Universités Partenaires</h1>
+            <p class="page-sub">Établissements connectés au registre DiplomaChain</p>
+          </div>
+        </div>
+        <div class="uni-grid" id="uni-grid"></div>
+      </div>
+
+      <!-- ====== SECTION : STATISTIQUES ====== -->
+      <div class="section" id="section-statistiques">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Statistiques & Logs</h1>
+            <p class="page-sub">Historique complet des vérifications en temps réel</p>
+          </div>
+          <button class="btn-danger" onclick="clearLogs()">🗑 Effacer les logs</button>
+        </div>
+
+        <div class="stats-full-grid">
+          <div class="card">
+            <div class="card-title">Résumé des vérifications</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
+              <div style="background:var(--bg4);border-radius:12px;padding:20px;text-align:center">
+                <div style="font-size:36px;font-weight:700;font-family:var(--font-mono);color:var(--teal)" id="s-total">0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px">Total vérifications</div>
+              </div>
+              <div style="background:var(--bg4);border-radius:12px;padding:20px;text-align:center">
+                <div style="font-size:36px;font-weight:700;font-family:var(--font-mono);color:var(--teal)" id="s-taux">—</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px">Taux de succès</div>
+              </div>
+              <div style="background:var(--bg4);border-radius:12px;padding:20px;text-align:center">
+                <div style="font-size:36px;font-weight:700;font-family:var(--font-mono);color:#00D4AA" id="s-valides">0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px">Diplômes valides</div>
+              </div>
+              <div style="background:var(--bg4);border-radius:12px;padding:20px;text-align:center">
+                <div style="font-size:36px;font-weight:700;font-family:var(--font-mono);color:var(--red)" id="s-invalides">0</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px">Diplômes invalides</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Matricules les plus recherchés</div>
+            <div id="top-searches" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Journal des vérifications</div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </div>
+
+      <!-- ====== SECTION : PARAMÈTRES ====== -->
+      <div class="section" id="section-parametres">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Paramètres</h1>
+            <p class="page-sub">Configuration du système DiplomaChain</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-title">🔔 Notifications</div>
+            <div class="setting-row">
+              <div><div class="setting-label">Alerte diplôme invalide</div><div class="setting-sub">Notifier à chaque tentative frauduleuse</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Rapport quotidien</div><div class="setting-sub">Envoyer un résumé chaque matin</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Nouveaux partenaires</div><div class="setting-sub">Notifier les nouvelles universités</div></div>
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🔒 Sécurité</div>
+            <div class="setting-row">
+              <div><div class="setting-label">Double authentification</div><div class="setting-sub">Requiert un code OTP à la connexion</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Journalisation des accès</div><div class="setting-sub">Enregistrer toutes les connexions admin</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Blocage après 5 tentatives</div><div class="setting-sub">IP bloquée temporairement</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🎨 Apparence</div>
+            <div class="setting-row">
+              <div><div class="setting-label">Mode sombre</div><div class="setting-sub">Interface en thème sombre</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Animations</div><div class="setting-sub">Activer les transitions visuelles</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-title">🗄️ Données</div>
+            <div class="setting-row">
+              <div><div class="setting-label">Sauvegarder les logs</div><div class="setting-sub">Exporter le journal de vérification</div></div>
+              <button class="btn-outline" onclick="exportLogs()">⬇ Exporter</button>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-label">Réinitialiser les statistiques</div><div class="setting-sub">Effacer tous les logs de vérification</div></div>
+              <button class="btn-danger" onclick="clearLogs()">🗑 Effacer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL DIPLÔME -->
+  <div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+    <div class="modal">
+      <div class="modal-title" id="modal-title">➕ Nouveau Diplôme</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">NOM COMPLET</label><input class="form-input" id="f-nom" placeholder="Abena Ondoua"/></div>
+        <div class="form-group"><label class="form-label">MATRICULE</label><input class="form-input" id="f-matricule" placeholder="DIP-2024-001"/></div>
+        <div class="form-group"><label class="form-label">FILIÈRE</label><input class="form-input" id="f-filiere" placeholder="Informatique"/></div>
+        <div class="form-group"><label class="form-label">MENTION</label><input class="form-input" id="f-mention" placeholder="Très Bien"/></div>
+        <div class="form-group"><label class="form-label">ANNÉE</label><input class="form-input" id="f-annee" placeholder="2024"/></div>
+        <div class="form-group"><label class="form-label">UNIVERSITÉ</label><input class="form-input" id="f-universite" input type="text" value="IUT DE DOUALA"/></div>
+        <div class="form-group">
+          <label class="form-label">STATUT</label>
+          <select class="form-select" id="f-statut"><option>Actif</option><option>Suspendu</option><option>Révoqué</option></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+        <button class="btn-save" id="modal-save-btn" onclick="saveModal()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DiplomaChain · Vérification de Diplôme</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #080E14; --bg2: #0A1520; --bg3: #0F1923; --bg4: #162736;
+    --border: #1E3A4A; --text: #E0EAF0; --muted: #8BA0B0; --dim: #4A6070;
+    --teal: #00D4AA; --purple: #6C63FF; --orange: #FFB347; --red: #FF6B6B;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  html, body { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; }
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg2); } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* NAV */
+  nav { border-bottom: 1px solid var(--border); padding: 16px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(8,14,20,.92); backdrop-filter: blur(12px); z-index: 10; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--teal), var(--purple)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .brand-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { color: var(--muted); font-size: 14px; text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-admin { padding: 8px 18px; background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.3); border-radius: 8px; color: var(--teal) !important; font-size: 13px; font-weight: 600; }
+
+  /* HERO */
+  .hero { text-align: center; padding: 60px 24px 48px; display: flex; flex-direction: column; align-items: center; }
+  .hero-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.2); border-radius: 20px; padding: 6px 16px; font-size: 12px; color: var(--teal); margin-bottom: 24px; font-weight: 600; }
+  .pulse-dot { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; animation: pulse 2s infinite; }
+  h1 { font-family: var(--font-display); font-size: 48px; font-weight: 700; line-height: 1.15; margin-bottom: 18px; max-width: 640px; }
+  .gradient-text { background: linear-gradient(135deg, var(--teal), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-sub { color: var(--muted); font-size: 17px; line-height: 1.7; max-width: 520px; margin-bottom: 48px; }
+
+  /* SEARCH BOX */
+  .search-box { width: 100%; max-width: 640px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: 0 24px 80px rgba(0,0,0,.5); margin-bottom: 16px; }
+  .input-label { font-size: 13px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 12px; letter-spacing: .05em; }
+  .input-row { display: flex; gap: 12px; }
+  .mat-input { flex: 1; background: var(--bg4); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; color: var(--text); font-size: 16px; font-family: var(--font-mono); letter-spacing: .05em; outline: none; transition: all .2s; }
+  .mat-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,212,170,.12); }
+  .mat-input::placeholder { color: var(--dim); font-family: var(--font-mono); }
+  .verify-btn { padding: 14px 28px; background: linear-gradient(135deg, var(--teal), #00B89A); border: none; border-radius: 12px; color: #0A1520; font-weight: 700; font-size: 15px; font-family: var(--font-body); cursor: pointer; white-space: nowrap; transition: all .3s; box-shadow: 0 8px 24px rgba(0,212,170,.2); }
+  .verify-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,212,170,.35); }
+  .verify-btn:disabled { background: var(--bg4); color: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; }
+  .examples-row { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ex-label { font-size: 12px; color: var(--dim); }
+  .ex-btn { padding: 4px 12px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 12px; font-family: var(--font-mono); transition: all .2s; }
+  .ex-btn:hover { background: rgba(0,212,170,.1); color: var(--teal); border-color: rgba(0,212,170,.3); }
+  .ex-btn.fake { background: rgba(255,107,107,.06); border-color: rgba(255,107,107,.2); color: var(--red); }
+  .ex-btn.fake:hover { background: rgba(255,107,107,.15); }
+
+  /* QR DIVIDER */
+  .qr-divider { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+  .divider-line { height: 1px; width: 80px; background: var(--border); }
+  .qr-btn { padding: 10px 20px; background: transparent; border: 1px solid var(--border); border-radius: 10px; color: var(--muted); cursor: pointer; font-size: 13px; font-family: var(--font-body); display: flex; align-items: center; gap: 8px; transition: all .2s; }
+  .qr-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* RESULT AREA */
+  #result-area { width: 100%; max-width: 720px; }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 40px; display: none; }
+  .spinner { display: inline-block; width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin .8s linear infinite; margin-bottom: 16px; }
+  .loading p { color: var(--muted); font-size: 14px; }
+
+  /* VALID RESULT */
+  .result-card { animation: slideIn .5s ease; display: none; }
+  .valid-banner { background: linear-gradient(135deg, rgba(0,212,170,.12), rgba(0,212,170,.04)); border: 1px solid rgba(0,212,170,.4); border-radius: 20px; padding: 20px 28px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .valid-icon-wrap { width: 52px; height: 52px; background: rgba(0,212,170,.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .valid-title { color: var(--teal); font-weight: 700; font-size: 18px; font-family: var(--font-display); }
+  .valid-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .share-btn { padding: 8px 16px; background: transparent; border: 1px solid rgba(0,212,170,.3); border-radius: 8px; color: var(--teal); cursor: pointer; font-size: 12px; font-weight: 600; font-family: var(--font-body); transition: all .2s; margin-left: auto; }
+  .share-btn:hover { background: rgba(0,212,170,.1); }
+  .diploma-card { background: linear-gradient(160deg, var(--bg3) 0%, var(--bg4) 100%); border: 1px solid var(--border); border-radius: 20px; padding: 36px; position: relative; overflow: hidden; }
+  .deco-orb1 { position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; background: rgba(0,212,170,.04); border-radius: 50%; pointer-events: none; }
+  .deco-orb2 { position: absolute; bottom: -40px; left: -40px; width: 150px; height: 150px; background: rgba(108,99,255,.04); border-radius: 50%; pointer-events: none; }
+  .diploma-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+  .holder-info { display: flex; align-items: center; gap: 16px; }
+  .holder-avatar { width: 72px; height: 72px; background: linear-gradient(135deg, rgba(0,212,170,.2), rgba(108,99,255,.2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; border: 2px solid rgba(0,212,170,.3); flex-shrink: 0; }
+  .holder-name { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+  .holder-field { color: var(--teal); font-size: 15px; margin-top: 4px; font-weight: 500; }
+  .holder-uni { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .qr-placeholder { width: 80px; height: 80px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; display: grid; grid-template-columns: repeat(5,1fr); gap: 2px; padding: 8px; }
+  .qr-cell { border-radius: 1px; }
+  .qr-label { text-align: center; font-size: 10px; color: var(--dim); margin-top: 6px; }
+  .divider-grad { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin-bottom: 28px; }
+  .details-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 28px; }
+  .detail-item { background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+  .detail-label { font-size: 11px; color: var(--dim); letter-spacing: .08em; font-weight: 600; margin-bottom: 8px; }
+  .detail-value { font-size: 14px; font-weight: 600; word-break: break-all; }
+  .diploma-seal { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+  .seal-text { text-align: right; }
+  .seal-by { font-size: 12px; color: var(--dim); }
+  .seal-name { font-size: 14px; font-weight: 700; }
+  .seal-sub { font-size: 11px; color: var(--muted); }
+  .seal-icon { width: 64px; height: 64px; background: linear-gradient(135deg, var(--teal), var(--purple)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 0 24px rgba(0,212,170,.3); }
+  .result-note { text-align: center; margin-top: 16px; font-size: 12px; color: var(--dim); }
+
+  /* INVALID RESULT */
+  .invalid-card { animation: slideIn .5s ease; display: none; }
+  .invalid-inner { background: rgba(255,107,107,.06); border: 1px solid rgba(255,107,107,.3); border-radius: 20px; padding: 40px; text-align: center; }
+  .invalid-icon { font-size: 72px; margin-bottom: 20px; }
+  .invalid-title { font-family: var(--font-display); font-size: 28px; color: var(--red); margin-bottom: 12px; }
+  .invalid-sub { color: var(--muted); font-size: 15px; max-width: 400px; margin: 0 auto 24px; line-height: 1.6; }
+  .invalid-warn { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.2); border-radius: 12px; padding: 16px 24px; display: inline-block; text-align: left; margin-bottom: 24px; }
+  .invalid-warn-title { font-size: 13px; color: var(--red); font-weight: 600; margin-bottom: 8px; }
+  .invalid-warn-sub { font-size: 12px; color: var(--muted); }
+  .invalid-ts { font-size: 12px; color: var(--dim); }
+
+  /* TRUST BADGES */
+  .trust-badges { display: flex; gap: 32px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+  .trust-item { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+  .trust-icon { font-size: 20px; }
+  .trust-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .trust-sub { font-size: 11px; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; color: var(--dim); font-size: 12px; margin-top: 60px; flex-wrap: wrap; gap: 8px; }
+
+  /* CAMERA MODAL */
+  .cam-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; z-index: 999; backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .cam-overlay.open { opacity: 1; pointer-events: all; }
+  .cam-modal { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 28px; width: 420px; max-width: 92vw; transform: translateY(20px); transition: transform .25s; }
+  .cam-overlay.open .cam-modal { transform: translateY(0); }
+  .cam-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .cam-title { font-family: var(--font-display); font-size: 20px; color: var(--teal); }
+  .cam-close { width: 32px; height: 32px; background: var(--bg4); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .cam-close:hover { border-color: var(--red); color: var(--red); }
+  .cam-viewport { position: relative; width: 100%; aspect-ratio: 1; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  #cam-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam-scanner-line { position: absolute; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, var(--teal), transparent); animation: scanLine 2s ease-in-out infinite; top: 20%; }
+  .cam-corners::before, .cam-corners::after { content: ''; position: absolute; width: 40px; height: 40px; border-color: var(--teal); border-style: solid; }
+  .cam-corners::before { top: 12px; left: 12px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+  .cam-corners::after { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+  .cam-corner-tr { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-top: 3px solid var(--teal); border-right: 3px solid var(--teal); border-radius: 0 4px 0 0; }
+  .cam-corner-bl { position: absolute; bottom: 12px; left: 12px; width: 40px; height: 40px; border-bottom: 3px solid var(--teal); border-left: 3px solid var(--teal); border-radius: 0 0 0 4px; }
+  .cam-status { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; min-height: 20px; }
+  .cam-hint { text-align: center; font-size: 12px; color: var(--dim); }
+  #cam-canvas { display: none; }
+
+  /* ANIMATIONS */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  @keyframes slideIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes scanLine { 0%,100%{top:15%;opacity:.6} 50%{top:75%;opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="brand-icon">🎓</div>
+    <span class="brand-name">DiplomaChain</span>
+  </a>
+  <div class="nav-links">
+    <a href="login.html" class="nav-admin">Admin →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-pill"><span class="pulse-dot"></span>SYSTÈME DE VÉRIFICATION EN LIGNE</div>
+  <h1>Vérifiez l'authenticité<br><span class="gradient-text">d'un diplôme</span></h1>
+  <p class="hero-sub">Entrez le matricule du diplôme ou scannez le QR code pour vérifier instantanément son authenticité dans notre registre officiel.</p>
+
+  <!-- SEARCH BOX -->
+  <div class="search-box">
+    <label class="input-label">MATRICULE DU DIPLÔME</label>
+    <div class="input-row">
+      <input class="mat-input" id="matricule-input" placeholder="Ex: DIP-2024-001" maxlength="30" />
+      <button class="verify-btn" id="verify-btn" onclick="verifier()">🔍 Vérifier</button>
+    </div>
+    <p class="error-msg" id="error-msg" style="display:none"></p>
+    <div class="examples-row">
+      <span class="ex-label">Exemples :</span>
+      <button class="ex-btn" onclick="useExample('DIP-2024-001')">DIP-2024-001</button>
+      <button class="ex-btn" onclick="useExample('DIP-2024-002')">DIP-2024-002</button>
+      <button class="ex-btn" onclick="useExample('DIP-2023-045')">DIP-2023-045</button>
+      <button class="ex-btn fake" onclick="useExample('FAKE-001')">FAKE-001 (invalide)</button>
+    </div>
+  </div>
+
+  <!-- QR DIVIDER -->
+  <div class="qr-divider">
+    <div class="divider-line"></div>
+    <button class="qr-btn" onclick="ouvrirCamera()">📷 Scanner un QR Code</button>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- RESULT AREA -->
+  <div id="result-area">
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Consultation du registre officiel...</p>
+    </div>
+
+    <!-- Valid -->
+    <div class="result-card" id="valid-result">
+      <div class="valid-banner">
+        <div class="valid-icon-wrap">✅</div>
+        <div>
+          <div class="valid-title">Diplôme Authentique et Valide</div>
+          <div class="valid-sub" id="valid-ts"></div>
+        </div>
+        <button class="share-btn" onclick="copierLien()">🔗 Partager</button>
+      </div>
+      <div class="diploma-card">
+        <div class="deco-orb1"></div>
+        <div class="deco-orb2"></div>
+        <div class="diploma-header">
+          <div class="holder-info">
+            <div class="holder-avatar" id="d-photo">👨🏾‍🎓</div>
+            <div>
+              <div class="holder-name" id="d-nom">—</div>
+              <div class="holder-field" id="d-filiere">—</div>
+              <div class="holder-uni" id="d-uni">—</div>
+            </div>
+          </div>
+          <div>
+            <div class="qr-placeholder" id="qr-grid"></div>
+            <div class="qr-label">QR Code</div>
+          </div>
+        </div>
+        <div class="divider-grad"></div>
+        <div class="details-grid">
+          <div class="detail-item">
+            <div class="detail-label">🔖 MATRICULE</div>
+            <div class="detail-value" id="d-mat" style="font-family:var(--font-mono);color:var(--teal)">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">🏆 MENTION</div>
+            <div class="detail-value" id="d-mention" style="color:var(--orange)">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">📅 ANNÉE D'OBTENTION</div>
+            <div class="detail-value" id="d-annee" style="color:var(--purple)">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">📋 DATE DE DÉLIVRANCE</div>
+            <div class="detail-value" id="d-date" style="color:var(--muted)">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">🔐 N° DE SÉRIE</div>
+            <div class="detail-value" id="d-serie" style="font-family:var(--font-mono);color:var(--muted);font-size:12px">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">✓ STATUT</div>
+            <div class="detail-value" style="color:var(--teal)">VALIDE & AUTHENTIQUE</div>
+          </div>
+        </div>
+        <div class="diploma-seal">
+          <div class="seal-text">
+            <div class="seal-by">Certifié par</div>
+            <div class="seal-name">DiplomaChain Registry</div>
+            <div class="seal-sub">Registre National des Diplômes</div>
+          </div>
+          <div class="seal-icon">🎓</div>
+        </div>
+      </div>
+      <p class="result-note">Ce certificat de vérification a été généré automatiquement et est valable comme preuve d'authenticité.</p>
+    </div>
+
+    <!-- Invalid -->
+    <div class="invalid-card" id="invalid-result">
+      <div class="invalid-inner">
+        <div class="invalid-icon">⛔</div>
+        <h2 class="invalid-title">Diplôme Non Authentifié</h2>
+        <p class="invalid-sub">Le matricule <strong id="inv-mat" style="color:var(--text);font-family:monospace">—</strong> ne correspond à aucun diplôme dans notre registre officiel.</p>
+        <div class="invalid-warn">
+          <p class="invalid-warn-title">⚠️ Ce document pourrait être frauduleux</p>
+          <p class="invalid-warn-sub">Signalez ce cas aux autorités compétentes ou à l'établissement émetteur.</p>
+        </div>
+        <div class="invalid-ts" id="inv-ts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUST BADGES -->
+  <div class="trust-badges" id="trust-badges">
+    <div class="trust-item"><span class="trust-icon">🔒</span><div><div class="trust-title">Données sécurisées</div><div class="trust-sub">Chiffrement SSL 256-bit</div></div></div>
+    <div class="trust-item"><span class="trust-icon">⚡</span><div><div class="trust-title">Vérification instantanée</div><div class="trust-sub">Résultat en moins de 2 sec</div></div></div>
+    <div class="trust-item"><span class="trust-icon">🏛️</span><div><div class="trust-title">15 Universités</div><div class="trust-sub">Registres officiels connectés</div></div></div>
+    <div class="trust-item"><span class="trust-icon">📊</span><div><div class="trust-title">+12 800 diplômes</div><div class="trust-sub">Dans notre base de données</div></div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2024 DiplomaChain · Registre National des Diplômes</span>
+  <span>Développé avec ❤️ pour lutter contre la fraude académique</span>
+</footer>
+
+<script>
+  const DB = {
+    "DIP-2024-001": { nom:"Koné Aminata", filiere:"Licence en Informatique", mention:"Très Bien", annee:"2024", universite:"Université Félix Houphouët-Boigny de Cocody", date:"15 Juillet 2024", serie:"UF-CK-2024-00142", photo:"👩🏾‍🎓", valide:true },
+    "DIP-2024-002": { nom:"Traoré Moussa", filiere:"Master en Gestion des Entreprises", mention:"Bien", annee:"2024", universite:"Université de Bouaké", date:"22 Août 2024", serie:"UBK-TM-2024-00089", photo:"👨🏾‍🎓", valide:true },
+    "DIP-2023-045": { nom:"Diallo Fatoumata", filiere:"Licence en Droit Privé", mention:"Assez Bien", annee:"2023", universite:"Université Félix Houphouët-Boigny de Cocody", date:"10 Septembre 2023", serie:"UF-DF-2023-00298", photo:"👩🏾‍⚖️", valide:true },
+    "FAKE-001": { valide:false }
+  };
+
+  const input = document.getElementById('matricule-input');
+  const btn = document.getElementById('verify-btn');
+  const errorEl = document.getElementById('error-msg');
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') verifier(); });
+
+  function useExample(val) {
+    input.value = val;
+    hideAll();
+    errorEl.style.display = 'none';
+  }
+
+  function hideAll() {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('valid-result').style.display = 'none';
+    document.getElementById('invalid-result').style.display = 'none';
+    document.getElementById('trust-badges').style.display = 'flex';
+  }
+
+  function saveLog(matricule, valide, nom) {
+    try {
+      const logs = JSON.parse(localStorage.getItem('diploma_logs') || '[]');
+      logs.push({ matricule, valide, nom, ts: Date.now() });
+      localStorage.setItem('diploma_logs', JSON.stringify(logs));
+    } catch(e) {}
+  }
+
+  function verifier() {
+    const mat = input.value.trim().toUpperCase();
+    if (!mat) { errorEl.textContent = '⚠️ Veuillez entrer un matricule ou scanner un QR code.'; errorEl.style.display = 'block'; return; }
+    errorEl.style.display = 'none';
+    hideAll();
+    document.getElementById('trust-badges').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      document.getElementById('loading').style.display = 'none';
+      btn.disabled = false;
+      const data = DB[mat];
+      const ts = 'Vérifié dans le registre officiel · ' + new Date().toLocaleString('fr-FR');
+
+      if (data && data.valide) {
+        // Enregistrer dans les logs
+        saveLog(mat, true, data.nom);
+        // Remplir les données
+        document.getElementById('d-nom').textContent = data.nom;
+        document.getElementById('d-filiere').textContent = data.filiere;
+        document.getElementById('d-uni').textContent = data.universite;
+        document.getElementById('d-photo').textContent = data.photo;
+        document.getElementById('d-mat').textContent = mat;
+        document.getElementById('d-mention').textContent = data.mention;
+        document.getElementById('d-annee').textContent = data.annee;
+        document.getElementById('d-date').textContent = data.date;
+        document.getElementById('d-serie').textContent = data.serie;
+        document.getElementById('valid-ts').textContent = ts;
+        buildQR();
+        document.getElementById('valid-result').style.display = 'block';
+      } else {
+        // Enregistrer dans les logs
+        saveLog(mat, false, null);
+        document.getElementById('inv-mat').textContent = mat;
+        document.getElementById('inv-ts').textContent = 'Rapport de vérification · ' + new Date().toLocaleString('fr-FR');
+        document.getElementById('invalid-result').style.display = 'block';
+      }
+    }, 1800);
+  }
+
+  function buildQR() {
+    const grid = document.getElementById('qr-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 25; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'qr-cell';
+      cell.style.background = Math.random() > 0.45 ? '#00D4AA' : 'transparent';
+      cell.style.aspectRatio = '1';
+      grid.appendChild(cell);
+    }
+  }
+
+  function copierLien() {
+    navigator.clipboard?.writeText(window.location.href).then(() => {
+      const btn = document.querySelector('.share-btn');
+      btn.textContent = '✓ Copié !';
+      setTimeout(() => { btn.textContent = '🔗 Partager'; }, 2000);
+    });
+  }
+</script>
+<!-- CAMERA MODAL -->
+<div class="cam-overlay" id="cam-overlay" onclick="cliquerOverlay(event)">
+  <div class="cam-modal">
+    <div class="cam-header">
+      <div class="cam-title">📷 Scanner un QR Code</div>
+      <button class="cam-close" onclick="fermerCamera()">✕</button>
+    </div>
+    <div class="cam-viewport">
+      <video id="cam-video" autoplay playsinline muted></video>
+      <div class="cam-scanner-line"></div>
+      <div class="cam-corners">
+        <div class="cam-corner-tr"></div>
+        <div class="cam-corner-bl"></div>
+      </div>
+    </div>
+    <canvas id="cam-canvas"></canvas>
+    <p class="cam-status" id="cam-status">Initialisation de la caméra...</p>
+    <p class="cam-hint">Pointez le QR code du diplôme dans le cadre</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
+<script>
+  let camStream = null;
+  let scanLoop = null;
+
+  function ouvrirCamera() {
+    document.getElementById('cam-overlay').classList.add('open');
+    document.getElementById('cam-status').textContent = 'Demande d\'accès à la caméra...';
+    const constraints = { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } };
+    navigator.mediaDevices.getUserMedia(constraints)
+      .then(stream => {
+        camStream = stream;
+        const video = document.getElementById('cam-video');
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+          video.play();
+          document.getElementById('cam-status').textContent = '🔍 Scan en cours...';
+          lancerScan();
+        };
+      })
+      .catch(err => {
+        let msg = 'Erreur caméra.';
+        if (err.name === 'NotAllowedError') msg = '⛔ Accès caméra refusé. Autorisez-le dans les paramètres du navigateur.';
+        else if (err.name === 'NotFoundError') msg = '📵 Aucune caméra détectée sur cet appareil.';
+        else if (err.name === 'NotSupportedError') msg = '⚠️ HTTPS requis pour accéder à la caméra.';
+        document.getElementById('cam-status').textContent = msg;
+      });
+  }
+
+  function lancerScan() {
+    const video = document.getElementById('cam-video');
+    const canvas = document.getElementById('cam-canvas');
+    const ctx = canvas.getContext('2d');
+    function tick() {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+        if (code) {
+          const mat = code.data.trim().toUpperCase();
+          document.getElementById('cam-status').textContent = '✅ QR Code détecté : ' + mat;
+          fermerCamera();
+          document.getElementById('matricule-input').value = mat;
+          setTimeout(() => verifier(), 400);
+          return;
+        }
+      }
+      scanLoop = requestAnimationFrame(tick);
+    }
+    scanLoop = requestAnimationFrame(tick);
+  }
+
+  function fermerCamera() {
+    document.getElementById('cam-overlay').classList.remove('open');
+    if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    document.getElementById('cam-video').srcObject = null;
+  }
+
+  function cliquerOverlay(e) {
+    if (e.target.id === 'cam-overlay') fermerCamera();
+  }
+</script>
+</body>
+</html>

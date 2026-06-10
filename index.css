@@ -1,0 +1,127 @@
+/* Extracted from index.html (minimal; the page is standalone) */
+body {
+  font-family: system-ui, sans-serif;
+  background: #e7f1ff;
+  color: #333;
+  padding: 2em;
+  max-width: 600px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  color: #444;
+}
+
+.section {
+  margin-bottom: 1em;
+}
+
+input[type="file"] {
+  display: block;
+  margin: 0.5em 0;
+}
+
+button {
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  border: none;
+  border-radius: 6px;
+  background-color: #4a90e2;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-right: 0.5em;
+}
+
+#uploadBtn:enabled {
+  background-color: #3aa270;
+}
+
+button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background-color: #357ab8;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  border: none;
+  border-radius: 6px;
+  background-color: #4a90e2;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-right: 0.5em;
+}
+
+.btn:hover {
+  background-color: #357ab8;
+}
+
+#fileList {
+  margin-top: 0.5em;
+  font-size: 0.95em;
+  color: #333;
+}
+
+progress {
+  width: 100%;
+  height: 20px;
+  margin-top: 0.5em;
+  display: none;
+}
+
+#status {
+  margin-top: 0.5em;
+  font-weight: 500;
+}
+
+#error {
+  color: #d33;
+  margin-top: 0.5em;
+}
+
+.btn input[type="file"] {
+  display: none; /* hide the native control */
+}
+
+#resetBtn {
+  display: none; /* initially hidden */
+}
+
+.drag-over {
+  border: 2px dashed #4a90e2;
+  background-color: #f0f8ff;
+}
+
+.drop-zone {
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  margin: 1em 0;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  display: none; /* initially hidden, shown only on supported platforms */
+}
+
+.drop-zone-text {
+  color: #666;
+  font-size: 1.1em;
+  margin: 0.5em 0;
+}
+
+.fixed-width {
+  font-family: monospace;
+  background: #eee;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+

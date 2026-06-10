@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Upload de fichiers -->
+<!-- TODO : rendre la page localisable -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Uploader</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <h1>Upload de fichiers vers {{ device_name }}</h1>
+
+  <p>
+    Dossier de destination : <span class="fixed-width">{{ upload_path }}</span>
+  </p>
+
+  <div class="section">
+    <label class="btn">
+      Choisir des fichiers...
+      <!-- Champ de sélection multiple (fichiers) -->
+      <input type="file" id="fileInput" multiple hidden />
+    </label>
+
+    <label class="btn">
+      Choisir un dossier...
+      <!-- Sélection d’un dossier (structure préservée si supportée) -->
+      <input type="file" id="folderInput" webkitdirectory multiple />
+    </label>
+
+    <button id="resetBtn">Réinitialiser</button>
+  </div>
+
+  <!-- Zone de glisser-déposer (affichée uniquement si support navigateur) -->
+  <div id="dropZone" class="drop-zone">
+    <div class="drop-zone-text">📁 Déposez les fichiers ici ou utilisez les boutons ci-dessus</div>
+  </div>
+
+  <div id="fileList"></div>
+
+  <div id="uploadedSection" style="display:none;">
+    <h3>Fichiers envoyés :</h3>
+    <div id="uploadedList"></div>
+  </div>
+
+  <div class="section">
+    <button id="uploadBtn" disabled>Commencer l’upload</button>
+  </div>
+
+  <!-- Progress & retours -->
+  <progress id="progressBar" value="0" max="100"></progress>
+  <div id="status"></div>
+  <div id="error"></div>
+
+  <script src="index.js"></script>
+</body>
+</html>
+
